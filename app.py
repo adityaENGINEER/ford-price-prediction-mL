@@ -7,7 +7,68 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-st.set_page_config(page_title="Ford Car Price Predictor", page_icon="🚗", layout="centered")
+st.set_page_config(
+    page_title="Ford Car Price Predictor",
+    page_icon="🚗",
+    layout="wide",
+)
+
+# Custom CSS for modern Ford-inspired UI
+st.markdown(
+    """
+    <style>
+    .hero-banner {
+        background: linear-gradient(135deg, #001f4d 0%, #003478 55%, #0066cc 100%);
+        padding: 2rem 2.5rem;
+        border-radius: 16px;
+        color: white;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 24px rgba(0, 52, 120, 0.18);
+    }
+    .hero-banner h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+    .hero-banner p {
+        margin: 0.5rem 0 0 0;
+        font-size: 1.05rem;
+        opacity: 0.9;
+    }
+    .prediction-card {
+        background: linear-gradient(135deg, #f0f7ff 0%, #e6f0fa 100%);
+        border: 1px solid #b8d4f5;
+        border-left: 6px solid #003478;
+        border-radius: 14px;
+        padding: 1.8rem;
+        text-align: center;
+        margin-top: 0.5rem;
+        box-shadow: 0 4px 14px rgba(0, 52, 120, 0.08);
+    }
+    .prediction-label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #003478;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 0.4rem;
+    }
+    .prediction-value {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: #001f4d;
+        margin: 0.2rem 0;
+    }
+    .prediction-sub {
+        font-size: 0.9rem;
+        color: #4a5568;
+        margin-top: 0.4rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 @st.cache_data
@@ -50,50 +111,69 @@ def train_model(df: pd.DataFrame):
 df = load_data()
 model, r2 = train_model(df)
 
-st.title("🚗 Ford Car Price Prediction")
-st.write("Predict the estimated price of a used Ford car based on its specifications.")
-st.caption(f"Model: Linear Regression | Test R² Score: {r2:.2f}")
+# Hero Header
+st.markdown(
+    """
+    <div class="hero-banner">
+        <h1>🚗 Ford Car Price Predictor</h1>
+        <p>Instant used Ford car valuation powered by Machine Learning</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-with st.form("prediction_form"):
-    col1, col2 = st.columns(2)
+# Top KPIs
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Dataset Records", f"{len(df):,}")
+k2.metric("Ford Models", f"{df['model'].nunique()}")
+k3.metric("Model Accuracy (R²)", f"{r2 * 100:.1f}%")
+k4.metric("Avg. Market Price", f"£{int(df['price'].mean()):,}")
 
-    with col1:
+st.divider()
+
+# Main Layout: Left = Inputs, Right = Prediction Result
+left_col, right_col = st.columns([1.35, 1], gap="large")
+
+with left_col:
+    st.subheader("🔧 Car Specifications")
+    c1, c2 = st.columns(2)
+
+    with c1:
         car_model = st.selectbox("Model", sorted(df["model"].unique()))
-        year = st.number_input(
-            "Year",
-            min_value=int(df["year"].min()),
-            max_value=int(df["year"].max()),
-            value=int(df["year"].median()),
-            step=1,
-        )
         transmission = st.selectbox(
             "Transmission", sorted(df["transmission"].unique())
         )
         fuel_type = st.selectbox("Fuel Type", sorted(df["fuelType"].unique()))
+        year = st.slider(
+            "Registration Year",
+            min_value=int(df["year"].min()),
+            max_value=int(df["year"].max()),
+            value=int(df["year"].median()),
+        )
 
-    with col2:
-        mileage = st.number_input(
-            "Mileage",
+    with c2:
+        mileage = st.slider(
+            "Mileage (miles)",
             min_value=0,
             max_value=int(df["mileage"].max()),
             value=int(df["mileage"].median()),
             step=500,
         )
-        tax = st.number_input(
-            "Road Tax (£)",
+        tax = st.slider(
+            "Annual Road Tax (£)",
             min_value=0,
             max_value=int(df["tax"].max()),
             value=int(df["tax"].median()),
             step=5,
         )
-        mpg = st.number_input(
-            "MPG",
+        mpg = st.slider(
+            "Fuel Economy (MPG)",
             min_value=float(df["mpg"].min()),
             max_value=float(df["mpg"].max()),
             value=float(round(df["mpg"].median(), 1)),
             step=0.5,
         )
-        engine_size = st.number_input(
+        engine_size = st.slider(
             "Engine Size (L)",
             min_value=float(df["engineSize"].min()),
             max_value=float(df["engineSize"].max()),
@@ -101,9 +181,9 @@ with st.form("prediction_form"):
             step=0.1,
         )
 
-    submitted = st.form_submit_button("Predict Price", use_container_width=True)
+with right_col:
+    st.subheader("💰 Estimated Valuation")
 
-if submitted:
     input_df = pd.DataFrame(
         [
             {
@@ -118,6 +198,47 @@ if submitted:
             }
         ]
     )
+
     prediction = model.predict(input_df)[0]
     predicted_price = max(0, int(round(prediction)))
-    st.success(f"Estimated Price: **£{predicted_price:,}**")
+
+    model_avg = int(df[df["model"] == car_model]["price"].mean())
+    diff = predicted_price - model_avg
+    diff_text = (
+        f"+£{diff:,} above" if diff >= 0 else f"-£{abs(diff):,} below"
+    )
+
+    st.markdown(
+        f"""
+        <div class="prediction-card">
+            <div class="prediction-label">Predicted Market Price</div>
+            <div class="prediction-value">£{predicted_price:,}</div>
+            <div class="prediction-sub">
+                {diff_text} the average <b>{car_model.strip()}</b> price (£{model_avg:,})
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.info(
+        f"**Selected Summary:** {year} Ford {car_model.strip()} • {transmission} • {fuel_type} • {mileage:,} mi • {engine_size}L"
+    )
+
+# Market Insights Section
+with st.expander("📊 Explore Ford Market Insights"):
+    chart_col1, chart_col2 = st.columns(2)
+    with chart_col1:
+        st.caption("Average Price by Top 10 Models (£)")
+        top_models = (
+            df.groupby("model")["price"]
+            .mean()
+            .sort_values(ascending=False)
+            .head(10)
+        )
+        st.bar_chart(top_models)
+    with chart_col2:
+        st.caption("Average Price Trend by Year (£)")
+        yearly_avg = df.groupby("year")["price"].mean()
+        st.line_chart(yearly_avg)
