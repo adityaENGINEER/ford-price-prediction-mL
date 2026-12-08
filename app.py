@@ -245,6 +245,9 @@ with right_col:
 
     prediction = model.predict(input_df)[0]
     predicted_price = max(0, int(round(prediction)))
+    gbp_to_inr = 107
+    predicted_inr = predicted_price * gbp_to_inr
+    predicted_lakhs = predicted_inr / 100000
 
     model_avg = int(df[df["model"] == car_model]["price"].mean())
     diff = predicted_price - model_avg
@@ -257,8 +260,11 @@ with right_col:
         <div class="prediction-card">
             <div class="prediction-label">Predicted Market Price</div>
             <div class="prediction-value">£{predicted_price:,}</div>
+            <div class="prediction-value" style="font-size: 1.8rem; color: #38bdf8;">
+                ₹{predicted_inr:,} ({predicted_lakhs:.2f} Lakhs)
+            </div>
             <div class="prediction-sub">
-                {diff_text} the average <b>{car_model.strip()}</b> price (£{model_avg:,})
+                {diff_text} the average <b>{car_model.strip()}</b> price (£{model_avg:,}) • 1 GBP ≈ ₹{gbp_to_inr}
             </div>
         </div>
         """,
