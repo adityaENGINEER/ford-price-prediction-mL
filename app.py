@@ -13,17 +13,61 @@ st.set_page_config(
     layout="wide",
 )
 
-# Custom CSS for modern Ford-inspired UI
+# Custom CSS for animated car background + glassmorphic Ford-inspired UI
 st.markdown(
     """
     <style>
+    @keyframes kenBurns {
+        0% {
+            transform: scale(1) translate(0, 0);
+        }
+        50% {
+            transform: scale(1.1) translate(-1.5%, -1%);
+        }
+        100% {
+            transform: scale(1) translate(0, 0);
+        }
+    }
+    .stApp {
+        background: transparent;
+    }
+    .stApp::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background-image: url("https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1920&q=80");
+        background-size: cover;
+        background-position: center;
+        animation: kenBurns 28s ease-in-out infinite;
+        will-change: transform;
+    }
+    .stApp::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(135deg, rgba(6, 14, 30, 0.84) 0%, rgba(10, 25, 55, 0.76) 100%);
+        backdrop-filter: blur(3px);
+    }
+    .block-container {
+        background: rgba(12, 22, 42, 0.58);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 2rem 2.5rem !important;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
     .hero-banner {
-        background: linear-gradient(135deg, #001f4d 0%, #003478 55%, #0066cc 100%);
+        background: linear-gradient(135deg, rgba(0, 31, 77, 0.9) 0%, rgba(0, 87, 184, 0.85) 100%);
         padding: 2rem 2.5rem;
         border-radius: 16px;
         color: white;
         margin-bottom: 1.5rem;
-        box-shadow: 0 8px 24px rgba(0, 52, 120, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
     .hero-banner h1 {
         margin: 0;
@@ -34,22 +78,22 @@ st.markdown(
     .hero-banner p {
         margin: 0.5rem 0 0 0;
         font-size: 1.05rem;
-        opacity: 0.9;
+        opacity: 0.92;
     }
     .prediction-card {
-        background: linear-gradient(135deg, #f0f7ff 0%, #e6f0fa 100%);
-        border: 1px solid #b8d4f5;
-        border-left: 6px solid #003478;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 102, 204, 0.22) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-left: 6px solid #38bdf8;
         border-radius: 14px;
         padding: 1.8rem;
         text-align: center;
         margin-top: 0.5rem;
-        box-shadow: 0 4px 14px rgba(0, 52, 120, 0.08);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .prediction-label {
         font-size: 0.95rem;
         font-weight: 600;
-        color: #003478;
+        color: #7dd3fc;
         text-transform: uppercase;
         letter-spacing: 0.8px;
         margin-bottom: 0.4rem;
@@ -57,12 +101,12 @@ st.markdown(
     .prediction-value {
         font-size: 2.8rem;
         font-weight: 800;
-        color: #001f4d;
+        color: #ffffff;
         margin: 0.2rem 0;
     }
     .prediction-sub {
         font-size: 0.9rem;
-        color: #4a5568;
+        color: #cbd5e1;
         margin-top: 0.4rem;
     }
     </style>
